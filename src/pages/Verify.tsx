@@ -2,11 +2,9 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { CampaignCard } from '@/components/CampaignCard'
 import { DemoFlow } from '@/components/DemoFlow'
-import { LiveBlocked } from '@/components/LiveGate'
-import { PolicyView } from '@/components/PolicyView'
+import { LiveFlow } from '@/components/LiveFlow'
 import { TrustLadder } from '@/components/TrustLadder'
-import { Badge, Button, EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui'
-import { describeDisclosure, DISCLOSURE_LABEL } from '@/lib/disclosure'
+import { Button, EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui'
 import { useCampaign, useCampaigns } from '@/lib/hooks'
 
 function Picker() {
@@ -60,21 +58,7 @@ export default function Verify() {
       ) : mode === 'demo' ? (
         <DemoFlow c={c} />
       ) : (
-        <div className="space-y-6">
-          <LiveBlocked gate="gatesApply" title="Live verification cannot run yet" />
-          <div className="grid gap-6 lg:grid-cols-2">
-            <div className="card p-6">
-              <h2 className="text-lg font-semibold">Requirements</h2>
-              <div className="mt-4"><PolicyView policy={c.policy} /></div>
-            </div>
-            <div className="card p-6">
-              <h2 className="text-lg font-semibold">Disclosure</h2>
-              <p className="mt-3"><Badge tone="violet">{DISCLOSURE_LABEL[c.disclosure]}</Badge></p>
-              <p className="mt-3 text-sm text-mute">{describeDisclosure(c)}</p>
-              <p className="mt-4 text-xs text-mute">Reading requirements and disclosure works in Live Mode. Connecting a source, attestation, and proof steps stay locked until every capability above is ready. Nothing is simulated.</p>
-            </div>
-          </div>
-        </div>
+        <LiveFlow c={c} />
       )}
     </div>
   )

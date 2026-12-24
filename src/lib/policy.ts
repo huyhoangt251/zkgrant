@@ -20,14 +20,14 @@ export function group(logic: 'AND' | 'OR', items: PolicyNode[]): Group {
   return { type: 'group', id: nid(), logic, items }
 }
 
-/** MVP policy for the Open Source Builder Grant. "No previous claim" is enforced by the escrow nullifier, not by a data field. */
+/** MVP policy for the Open Source Builder Grant. The activity threshold uses public repositories, which the Live verifier can check. "No previous claim" is enforced by the escrow nullifier, not by a data field. */
 export function openSourcePolicy(): Policy {
   return {
     version: 1,
     root: group('AND', [
       cond('github.authenticated', 'eq', true),
       cond('github.account_age_days', 'gte', 365),
-      cond('github.contributions_12m', 'gte', 50),
+      cond('github.public_repos', 'gte', 3),
     ]),
   }
 }

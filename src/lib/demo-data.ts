@@ -56,11 +56,11 @@ export function seedCampaigns(now = Date.now()): Campaign[] {
       category: 'Open Source',
       summary: 'Fund active open source builders with a verified GitHub history, without exposing their account data.',
       description:
-        'The Open Source Builder Grant rewards developers who maintain a real, established GitHub presence. Applicants prove an authenticated GitHub account, an account age of at least 365 days and a supported activity threshold using authenticated data. Only the eligibility result and the disclosure bands set by the organizer are shared. Each person can claim once per campaign.',
+        'The Open Source Builder Grant rewards developers who maintain a real, established GitHub presence. Applicants prove an authenticated GitHub account, an account age of at least 365 days and at least 3 public repositories using authenticated data. Only the eligibility result and the disclosure bands set by the organizer are shared. Each person can claim once per campaign.',
       sources: ['github'],
       policy: oss,
       disclosure: 'threshold-bands',
-      disclosedMetrics: ['github.account_age_days', 'github.contributions_12m'],
+      disclosedMetrics: ['github.account_age_days', 'github.public_repos'],
       reward: 25,
       maxRecipients: 40,
       funded: 1000,
@@ -206,7 +206,7 @@ export function seedApplications(now = Date.now()): Application[] {
     trust: eligible === null ? 'authenticated' : 'dvc-proven',
     eligible,
     policyVersion: 1,
-    disclosed: eligible === null ? {} : { 'github.account_age_days': age, 'github.contributions_12m': contrib },
+    disclosed: eligible === null ? {} : { 'github.account_age_days': age, 'github.public_repos': contrib },
     proofId: eligible === null ? undefined : `demo-dvc-${demoHex(`app${n}`, 10)}`,
     attestationId: `demo-att-${demoHex(`att${n}`, 10)}`,
     submittedAt: now - n * 3_600_000 * 7,
@@ -214,12 +214,12 @@ export function seedApplications(now = Date.now()): Application[] {
     ...extra,
   })
   return [
-    mk(1, 'Eligible', true, 730, 140),
-    mk(2, 'Eligible', true, 1500, 310),
-    mk(3, 'Eligible', true, 420, 88),
-    mk(4, 'Approved', true, 900, 205, { decidedAt: now - 3_600_000 * 5, decisionReason: 'Meets policy v1.' }),
-    mk(5, 'Rejected', true, 500, 120, { decidedAt: now - 3_600_000 * 9, decisionReason: 'Duplicate subject detected by reviewer.' }),
-    mk(6, 'Ineligible', false, 120, 14),
+    mk(1, 'Eligible', true, 730, 9),
+    mk(2, 'Eligible', true, 1500, 22),
+    mk(3, 'Eligible', true, 420, 5),
+    mk(4, 'Approved', true, 900, 14, { decidedAt: now - 3_600_000 * 5, decisionReason: 'Meets policy v1.' }),
+    mk(5, 'Rejected', true, 500, 7, { decidedAt: now - 3_600_000 * 9, decisionReason: 'Duplicate subject detected by reviewer.' }),
+    mk(6, 'Ineligible', false, 120, 1),
     mk(7, 'Proof pending', null, 0, 0),
   ]
 }

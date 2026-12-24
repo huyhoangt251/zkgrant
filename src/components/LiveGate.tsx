@@ -45,7 +45,7 @@ export function CapabilityChecklist() {
 }
 
 /** Shown in Live Mode when a feature cannot run. Lists exact blockers and never falls back to Demo. */
-export function LiveBlocked({ gate, title, children }: { gate: 'gatesApply' | 'gatesEscrow'; title: string; children?: React.ReactNode }) {
+export function LiveBlocked({ gate, title, children }: { gate: 'gatesApply' | 'gatesEscrow' | 'gatesSubmit'; title: string; children?: React.ReactNode }) {
   const { blockers, loading } = useCapabilities()
   const list = blockers(gate)
   if (loading || list.length === 0) return null

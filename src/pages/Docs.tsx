@@ -37,15 +37,20 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     body: (
       <>
         <P>Primus zkTLS lets a user fetch data from a website over their own authenticated session and obtain an attestation that the response is genuine, without the website cooperating. ZKGrant uses an attestation as the evidence that an applicant&apos;s data came from the source.</P>
-        <H>What a real integration needs</H>
+        <H>What is wired in Live Mode</H>
         <UL items={[
-          'A Primus application with an app ID and an app secret.',
-          'An attestation template for each supported data source, for example GitHub account facts.',
-          'A server that holds the app secret and signs attestation requests. The secret must never ship to the browser.',
-          'A client step that starts the attestation in the applicant\'s browser, then sends the result to the verifier.',
-          'A verifier that checks the attestation before anything else happens.',
+          <>The official <code className="font-mono text-lav">@primuslabs/zktls-js-sdk</code> runs in the browser: <code className="font-mono text-lav">init(appId)</code>, <code className="font-mono text-lav">generateRequestParams(templateId, userAddress)</code>, then <code className="font-mono text-lav">startAttestation(signedRequest)</code>. The Primus Extension performs the GitHub session.</>,
+          'The app secret never reaches the browser. A server function signs the attestation request (the SDK sign method) after checking that the app ID, template ID and wallet address are valid.',
+          <>The same function verifies the attestation with the SDK <code className="font-mono text-lav">verifyAttestation</code>. The SDK only checks the attestor signature, so the function also checks the recipient, freshness, source host and attested username itself.</>,
+          'It then reads account age and public repository count from the public GitHub API for the attested username, and evaluates the campaign policy deterministically.',
         ]} />
-        <Note>This build does not bundle the Primus SDK or a verifier service. Follow Primus&apos;s own developer documentation for exact SDK calls. Live Mode shows this as an unavailable capability rather than simulating it.</Note>
+        <H>What is still unavailable</H>
+        <UL items={[
+          'DVC proof generation. Eligibility is labeled locally evaluated by the verifier, never DVC-proven.',
+          'Application submission and claim vouchers. They require DVC-proven eligibility and a verifier signing key, which are not part of this build.',
+          'Policy conditions other than the authenticated GitHub account, account age and public repositories. Others, such as contributions in the last 12 months, cannot be checked by the Live verifier.',
+        ]} />
+        <Note>The attestation proves the username came from GitHub through Primus. The account age and repository count are read from the public GitHub API afterwards and are not attested. The result page shows this split.</Note>
         <H>Evidence levels</H>
         <UL items={[
           <><strong className="text-ink">Self-reported estimate:</strong> numbers typed by the applicant. Never accepted as proof.</>,
@@ -68,7 +73,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
 -> verifier checks proof -> verifier signs EIP-712 claim voucher
 -> applicant calls claim() on the escrow (Arc Testnet)`}</Code>
         <H>Honest labeling</H>
-        <P>In Demo Mode the policy is evaluated locally on synthetic values and labeled as simulated. Local computation is never labeled DVC-proven, anywhere in the app.</P>
+        <P>DVC is not integrated yet. In Demo Mode the policy is evaluated locally on synthetic values and labeled as simulated. In Live Mode the verifier evaluates the policy deterministically and labels the result as locally evaluated. Local computation is never labeled DVC-proven, anywhere in the app.</P>
       </>
     ),
   },
@@ -140,15 +145,22 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     title: 'Live configuration',
     body: (
       <>
-        <H>Environment</H>
+        <H>Frontend environment</H>
         <Code>{`VITE_ZKGRANT_ESCROW_ADDRESS   escrow contract on Arc Testnet
 VITE_ZKGRANT_DEPLOY_BLOCK     block the escrow was deployed at (bounds the event scan)
 VITE_PRIMUS_APP_ID            Primus app ID (public)
-VITE_PRIMUS_TEMPLATE_ID       attestation template ID (public)
-PRIMUS_APP_SECRET             server only. Never prefix with VITE_`}</Code>
-        <H>Verifier service contract</H>
-        <P>Live Mode probes <code className="font-mono text-lav">GET /api/zkgrant/health</code> and expects JSON identifying the service. A service that implements attestation signing, verification, DVC and voucher issuance can be placed behind that route.</P>
-        <Code>{`{ "service": "zkgrant-verifier", "ok": true, "dvc": true }`}</Code>
+VITE_PRIMUS_TEMPLATE_ID       attestation template ID (public)`}</Code>
+        <H>Verifier function environment (server only)</H>
+        <Code>{`PRIMUS_APP_SECRET             Primus app secret (alias: PRIMUS_BACKEND_APP_SECRET). Never prefix with VITE_
+PRIMUS_APP_ID, PRIMUS_TEMPLATE_ID   optional if the VITE_ values are also set on the server
+ZKGRANT_ESCROW_ADDRESS        optional if VITE_ZKGRANT_ESCROW_ADDRESS is set on the server
+PRIMUS_GITHUB_USERNAME_KEY    attested field that holds the GitHub username (default: login)
+PRIMUS_ALLOWED_HOSTS          allowed attested hosts (default: api.github.com,github.com)
+PRIMUS_MAX_ATTESTATION_AGE_SECONDS   freshness window (default: 600)
+GITHUB_TOKEN                  optional, raises the public GitHub API rate limit`}</Code>
+        <H>Verifier service</H>
+        <P>The verifier is one function with three routes: <code className="font-mono text-lav">GET /api/zkgrant/health</code>, <code className="font-mono text-lav">POST /api/zkgrant/sign</code> and <code className="font-mono text-lav">POST /api/zkgrant/verify</code>. In production it is the Netlify Function in <code className="font-mono text-lav">netlify/functions/zkgrant.mts</code>. Locally, <code className="font-mono text-lav">bun run server</code> serves the same code and Vite proxies <code className="font-mono text-lav">/api</code> to it. The health route reports only which variables are missing, never their values.</P>
+        <Note>Deploying a Netlify Function needs a Git or CLI deploy of the whole project, plus the server environment variables above. A static upload of the built site has no function, and Live Mode will correctly report the verifier as unavailable.</Note>
         <H>Claim voucher</H>
         <Code>{`EIP-712 domain: { name: "ZKGrantEscrow", version: "1",
                   chainId: 5042002, verifyingContract: <escrow> }
@@ -166,7 +178,10 @@ Paste into the claim form:
     title: 'Known limitations',
     body: (
       <UL items={[
-        'Live applications, attestations and DVC proofs are unavailable in this build. There is no Primus SDK integration and no verifier service. The Live checklist says so and nothing is simulated.',
+        'Live attestations work only with the Primus Extension, a Primus app and template, and a deployed verifier function. The Live checklist shows what is missing and nothing is simulated.',
+        'DVC proofs are not integrated, so Live applications cannot be submitted for settlement and no claim vouchers are issued. Eligibility shown in Live is labeled locally evaluated.',
+        'GitHub account age and repository count come from the public GitHub API, not from the attestation, and are rate limited without a token.',
+        'The verifier trusts the attested template: it checks the attestor signature, recipient, freshness and source host, but cannot prove which Primus app requested an attestation.',
         'Settlement is trusted-verifier, not trustless. Proofs are not verified onchain.',
         'Only GitHub is a supported source. Other sources are labeled Coming soon or Demo only.',
         'Only the fixed-reward funding model exists. Tiered and matching models are not available.',

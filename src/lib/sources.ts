@@ -61,3 +61,7 @@ export const SUPPORT_LABEL: Record<DataSource['support'], string> = {
   'coming-soon': 'Coming soon',
   'demo-only': 'Demo only',
 }
+
+/** Metrics the Live verifier can actually check today: the attested GitHub username plus public GitHub API facts. */
+export const LIVE_METRICS = new Set(['github.authenticated', 'github.account_age_days', 'github.public_repos'])
+export const isLiveMetric = (key: string) => LIVE_METRICS.has(key)

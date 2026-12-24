@@ -124,7 +124,7 @@ export default function OrganizerDashboard() {
         <ErrorState title="Could not read onchain campaigns" body={error} />
       ) : (
         <>
-          {live && <div className="mb-6"><LiveBlocked gate="gatesApply" title="Application review is unavailable in Live" /></div>}
+          {live && <div className="mb-6"><LiveBlocked gate="gatesSubmit" title="Application review is unavailable in Live" /></div>}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label="Campaigns" value={mine.length} />
             <Stat label="Total budget" value={usd(budget)} />

@@ -135,7 +135,7 @@ function LiveView() {
   const total = mine.reduce((s, e) => s + (e.amount ?? 0), 0)
   return (
     <div className="space-y-8">
-      <LiveBlocked gate="gatesApply" title="Live applications, proofs and connected sources are unavailable" />
+      <LiveBlocked gate="gatesSubmit" title="Live applications, proofs and connected sources are unavailable" />
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat label="Confirmed claims" value={mine.length} sub="Read from Claimed events" />
         <Stat label="Confirmed USDC" value={usd(total)} tone="mint" />

@@ -106,7 +106,7 @@ export default function Review() {
       <PageHeader eyebrow="Application review" title={c.title} subtitle="You see verified results and the disclosures this campaign declared. Raw private inputs are never available to reviewers." />
       <p className="mb-6 flex items-center gap-2 rounded-xl border border-line bg-panel px-4 py-3 text-sm text-mute"><ShieldCheck size={16} className="text-mint" /> Policy version {c.policy.version} · {c.verification} · {c.selection}</p>
       {mode === 'live' ? (
-        <LiveBlocked gate="gatesApply" title="Live review queue is unavailable">
+        <LiveBlocked gate="gatesSubmit" title="Live review queue is unavailable">
           <p className="mt-3 text-sm text-mute">Verified applications are produced by the verifier service. Without it there is nothing real to review, and Live Mode will not invent any.</p>
         </LiveBlocked>
       ) : list.length === 0 ? (

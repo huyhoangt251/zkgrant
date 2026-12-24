@@ -1,7 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { clsx } from 'clsx'
 import { cond, group } from '@/lib/policy'
-import { metricByKey, metricsForSources } from '@/lib/sources'
+import { isLiveMetric, metricByKey, metricsForSources } from '@/lib/sources'
 import type { Condition, Group, MetricDef, Op, Policy, PolicyNode } from '@/lib/types'
 import { Button, inputCls } from './ui'
 
@@ -35,6 +35,7 @@ function ConditionRow({ c, metrics, update }: { c: Condition; metrics: MetricDef
         {metrics.map((mm) => (
           <option key={mm.key} value={mm.key}>
             {mm.label}
+            {isLiveMetric(mm.key) ? '' : ' (not verifiable in Live yet)'}
           </option>
         ))}
         {!metrics.some((mm) => mm.key === c.metric) && <option value={c.metric}>{c.metric}</option>}

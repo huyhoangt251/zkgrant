@@ -52,7 +52,7 @@ export function mvpTemplate(organizer: string, verifier: string): Form {
     description:
       'Rewards developers who maintain a real, established GitHub presence. Applicants prove an authenticated GitHub account, an account age of at least 365 days and a supported activity threshold. Each person can claim once.',
     disclosure: 'threshold-bands',
-    disclosedMetrics: ['github.account_age_days', 'github.contributions_12m'],
+    disclosedMetrics: ['github.account_age_days', 'github.public_repos'],
   }
 }
 

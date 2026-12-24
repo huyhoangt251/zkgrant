@@ -37,5 +37,9 @@ export default defineConfig({
   server: {
     allowedHosts: true,
     cors: true,
+    proxy: {
+      // Verifier service (Netlify Function in production, `bun run server` locally)
+      '/api': { target: 'http://localhost:3001', changeOrigin: true },
+    },
   },
 })

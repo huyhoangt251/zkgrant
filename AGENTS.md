@@ -12,7 +12,7 @@ ZKGrant: verifiable grant management. Organizers create campaigns with eligibili
 
 ### Modes (strictly separated)
 - Demo: synthetic data in `src/lib/demo-data.ts`, state in localStorage (`src/lib/store.ts`). Never sends transactions, never labels local computation as DVC-proven.
-- Live: reads onchain via `src/lib/chain.ts`, capability checklist in `src/lib/hooks.ts` (`useCapabilities`). Never falls back to Demo. Applications/proofs are unavailable until a Primus config + verifier service exist.
+- Live: reads onchain via `src/lib/chain.ts`, capability checklist in `src/lib/hooks.ts` (`useCapabilities`). Never falls back to Demo. Real Primus zkTLS attestation wired (`src/lib/primus.ts`, `src/components/LiveFlow.tsx`, official `@primuslabs/zktls-js-sdk`). Verifier = `server/zkgrant-core.ts` (Netlify Function `netlify/functions/zkgrant.mts`, local `bun run server`, Vite proxies `/api`): signs requests with the app secret, verifies attestation, reads public GitHub API, evaluates policy deterministically. DVC and claim vouchers/submission are NOT integrated; never label local evaluation as DVC-proven.
 
 ### Deployed contracts
 - ZKGrantEscrow (Arc Testnet): 0x866f948b2f276b4b502e940ea7bbb7a212f8d289, tx 0x32eb345ca5c0ce7b7bf44dd7c086d1c84a5aef3ba29d44b69c51bf0dda1f6f13, block 78962369. Address and block are in `.env` as `VITE_ZKGRANT_ESCROW_ADDRESS` and `VITE_ZKGRANT_DEPLOY_BLOCK`. ABI in `src/lib/escrow-abi.ts` (regenerate from `contracts/out` after contract changes).
